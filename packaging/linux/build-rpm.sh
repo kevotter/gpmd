@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Build an RPM (.rpm) package for mdview using rpmbuild.
+# Build an RPM (.rpm) package for mdview Workspace using rpmbuild.
 #
 # Usage:
 #   packaging/linux/build-rpm.sh --binary <path> [--version <ver>] \
@@ -10,7 +10,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
 
-PKG_NAME="mdview"
+PKG_NAME="mdview-workspace"
 BINARY=""
 VERSION=""
 RELEASE="1"
@@ -72,6 +72,10 @@ if [[ -z "${BINARY}" ]]; then
   echo "Error: --binary is required" >&2
   exit 1
 fi
+if [[ "${BINARY##*/}" != "${PKG_NAME}" ]]; then
+  echo "Error: --binary must point to ${PKG_NAME}" >&2
+  exit 1
+fi
 if [[ ! -f "${BINARY}" ]]; then
   echo "Error: binary not found: ${BINARY}" >&2
   exit 1
@@ -105,15 +109,12 @@ trap 'rm -rf "${TOPDIR}"' EXIT
 
 mkdir -p "${TOPDIR}"/{BUILD,BUILDROOT,RPMS,SOURCES,SPECS,SRPMS}
 
-cp "${BINARY}" "${TOPDIR}/SOURCES/mdview"
-chmod 0755 "${TOPDIR}/SOURCES/mdview"
-cp "${SCRIPT_DIR}/mdview.desktop" "${TOPDIR}/SOURCES/mdview.desktop"
-cp "${REPO_ROOT}/assets/icon.png" "${TOPDIR}/SOURCES/icon.png"
-cp "${REPO_ROOT}/assets/icon.svg" "${TOPDIR}/SOURCES/icon.svg"
+install -m 0755 "${BINARY}" "${TOPDIR}/SOURCES/${PKG_NAME}"
+install -m 0644 "${SCRIPT_DIR}/${PKG_NAME}.desktop" "${REPO_ROOT}/assets/${PKG_NAME}."{png,svg} "${TOPDIR}/SOURCES/"
 cp "${REPO_ROOT}/LICENSE" "${TOPDIR}/SOURCES/LICENSE"
 cp "${REPO_ROOT}/README.md" "${TOPDIR}/SOURCES/README.md"
 
-python3 - "${SCRIPT_DIR}/mdview.spec.in" "${TOPDIR}/SPECS/${PKG_NAME}.spec" \
+python3 - "${SCRIPT_DIR}/${PKG_NAME}.spec.in" "${TOPDIR}/SPECS/${PKG_NAME}.spec" \
   "${RPM_VERSION}" "${RPM_RELEASE}" "${RPM_ARCH}" "${RAW_VERSION}" "${CHANGELOG_DATE}" <<'PY'
 import pathlib, sys
 spec_in, spec_out, rpm_ver, rpm_rel, rpm_arch, raw_ver, changelog_date = sys.argv[1:8]
@@ -136,13 +137,14 @@ rpmbuild \
   --target "${RPM_ARCH}" \
   -bb "${TOPDIR}/SPECS/${PKG_NAME}.spec"
 
-BUILT_RPM="$(find "${TOPDIR}/RPMS" -name '*.rpm' -type f | head -n1)"
-if [[ -z "${BUILT_RPM}" ]]; then
-  echo "Error: rpmbuild succeeded but no .rpm file was found under ${TOPDIR}/RPMS" >&2
+RPM_FILE="${PKG_NAME}-${RPM_VERSION}-${RPM_RELEASE}.${RPM_ARCH}.rpm"
+BUILT_RPM="${TOPDIR}/RPMS/${RPM_ARCH}/${RPM_FILE}"
+if [[ ! -f "${BUILT_RPM}" ]]; then
+  echo "Error: rpmbuild did not produce ${RPM_FILE}" >&2
   exit 1
 fi
 
-OUT_FILE="${OUT_DIR}/${PKG_NAME}-${RPM_VERSION}-${RPM_RELEASE}.${RPM_ARCH}.rpm"
+OUT_FILE="${OUT_DIR}/${RPM_FILE}"
 rm -f "${OUT_FILE}"
 cp "${BUILT_RPM}" "${OUT_FILE}"
 

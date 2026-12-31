@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Build a Debian (.deb) package for mdview using dpkg-deb.
+# Build a Debian (.deb) package for mdview Workspace using dpkg-deb.
 #
 # Usage:
 #   packaging/linux/build-deb.sh --binary <path> [--version <ver>] \
@@ -10,7 +10,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
 
-PKG_NAME="mdview"
+PKG_NAME="mdview-workspace"
 BINARY=""
 VERSION=""
 RELEASE="1"
@@ -72,6 +72,10 @@ if [[ -z "${BINARY}" ]]; then
   echo "Error: --binary is required" >&2
   exit 1
 fi
+if [[ "${BINARY##*/}" != "${PKG_NAME}" ]]; then
+  echo "Error: --binary must point to ${PKG_NAME}" >&2
+  exit 1
+fi
 if [[ ! -f "${BINARY}" ]]; then
   echo "Error: binary not found: ${BINARY}" >&2
   exit 1
@@ -111,9 +115,9 @@ install -d -m 0755 \
   "${STAGE}/usr/share/doc/${PKG_NAME}"
 
 install -m 0755 "${BINARY}" "${STAGE}/usr/bin/${PKG_NAME}"
-install -m 0644 "${SCRIPT_DIR}/mdview.desktop" "${STAGE}/usr/share/applications/${PKG_NAME}.desktop"
-install -m 0644 "${REPO_ROOT}/assets/icon.png" "${STAGE}/usr/share/icons/hicolor/512x512/apps/${PKG_NAME}.png"
-install -m 0644 "${REPO_ROOT}/assets/icon.svg" "${STAGE}/usr/share/icons/hicolor/scalable/apps/${PKG_NAME}.svg"
+install -m 0644 "${SCRIPT_DIR}/${PKG_NAME}.desktop" "${STAGE}/usr/share/applications/${PKG_NAME}.desktop"
+install -m 0644 "${REPO_ROOT}/assets/${PKG_NAME}.png" "${STAGE}/usr/share/icons/hicolor/512x512/apps/${PKG_NAME}.png"
+install -m 0644 "${REPO_ROOT}/assets/${PKG_NAME}.svg" "${STAGE}/usr/share/icons/hicolor/scalable/apps/${PKG_NAME}.svg"
 install -m 0644 "${REPO_ROOT}/LICENSE" "${STAGE}/usr/share/doc/${PKG_NAME}/copyright"
 install -m 0644 "${REPO_ROOT}/README.md" "${STAGE}/usr/share/doc/${PKG_NAME}/README.md"
 
@@ -126,13 +130,12 @@ Section: utils
 Priority: optional
 Architecture: ${DEB_ARCH}
 Installed-Size: ${INSTALLED_KB}
-Maintainer: Xakura <https://github.com/Xakura/mdview>
-Homepage: https://github.com/Xakura/mdview
+Maintainer: kevotter <kevotter@users.noreply.github.com>
+Homepage: https://github.com/kevotter/gpmd
 Depends: libc6, libfontconfig1, libxkbcommon0, libxkbcommon-x11-0, libxcb1, libwayland-client0, libvulkan1
-Description: Lightweight, read-only, Zed-styled Markdown viewer
- mdview is a fast, read-only Markdown viewer built with Rust and GPUI.
- It supports Light/Dark themes, heading outline navigation, lazy syntax
- highlighting, real text selection, and custom scrollbars with 0% idle usage.
+Description: mdview Workspace - local Markdown reader and note editor
+ Read, edit and organize Markdown notes in local folders.
+ mdview Workspace is a fork of mdview by Xakura.
 EOF
 chmod 0644 "${STAGE}/DEBIAN/control"
 
@@ -140,9 +143,6 @@ cat > "${STAGE}/DEBIAN/postinst" <<'EOF'
 #!/bin/sh
 set -e
 if [ "$1" = "configure" ]; then
-  if command -v update-desktop-database >/dev/null 2>&1; then
-    update-desktop-database -q /usr/share/applications || true
-  fi
   if command -v gtk-update-icon-cache >/dev/null 2>&1; then
     gtk-update-icon-cache -q -t -f /usr/share/icons/hicolor || true
   fi
@@ -153,9 +153,6 @@ chmod 0755 "${STAGE}/DEBIAN/postinst"
 cat > "${STAGE}/DEBIAN/postrm" <<'EOF'
 #!/bin/sh
 set -e
-if command -v update-desktop-database >/dev/null 2>&1; then
-  update-desktop-database -q /usr/share/applications || true
-fi
 if command -v gtk-update-icon-cache >/dev/null 2>&1; then
   gtk-update-icon-cache -q -t -f /usr/share/icons/hicolor || true
 fi

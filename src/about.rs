@@ -12,11 +12,9 @@ use mdview::theme::Theme;
 use crate::icons::{icon_svg, Icon, APP_ICON_PATH};
 use crate::render::hsla_from_rgb;
 
-/// Canonical GitHub repository URL for `mdview`.
-pub const GITHUB_REPO_URL: &str = "https://github.com/Xakura/mdview";
-
-/// GitHub Issues URL for reporting bugs or requesting features.
-pub const GITHUB_ISSUES_URL: &str = "https://github.com/Xakura/mdview/issues";
+pub const GITHUB_REPO_URL: &str = env!("CARGO_PKG_REPOSITORY");
+// GitHub's /latest endpoint excludes prereleases.
+pub const GITHUB_RELEASES_URL: &str = concat!(env!("CARGO_PKG_REPOSITORY"), "/releases");
 
 /// Package version compiled into the binary.
 pub const APP_VERSION: &str = env!("CARGO_PKG_VERSION");
@@ -213,7 +211,7 @@ pub fn render_about_modal(
     let chrome = theme.chrome;
     let on_close_footer = Rc::clone(&on_close);
     let on_open_repo = Rc::clone(&on_open_url);
-    let on_open_issues = on_open_url;
+    let on_open_releases = on_open_url;
 
     let meta_row = |label: &'static str, value: AnyElement| {
         div()
@@ -226,7 +224,11 @@ pub fn render_about_modal(
             .justify_between()
             .gap(px(12.))
             .text_size(px(12.))
-            .child(div().text_color(hsla_from_rgb(chrome.text_muted)).child(label))
+            .child(
+                div()
+                    .text_color(hsla_from_rgb(chrome.text_muted))
+                    .child(label),
+            )
             .child(value)
     };
 
@@ -265,7 +267,7 @@ pub fn render_about_modal(
                         .text_size(px(20.))
                         .font_weight(FontWeight::SEMIBOLD)
                         .text_color(hsla_from_rgb(chrome.text))
-                        .child("mdview"),
+                        .child(crate::APP_NAME),
                 )
                 .child(
                     div()
@@ -349,7 +351,7 @@ pub fn render_about_modal(
                         .on_click(move |_, window, cx| {
                             on_open_repo(GITHUB_REPO_URL, window, cx);
                         })
-                        .child("github.com/Xakura/mdview")
+                        .child(GITHUB_REPO_URL.trim_start_matches("https://"))
                         .into_any_element(),
                 )),
         )
@@ -370,7 +372,7 @@ pub fn render_about_modal(
         .border_color(hsla_from_rgb(chrome.border_subtle))
         .child(
             div()
-                .id("about-issues-link")
+                .id("about-releases-link")
                 .px(px(6.))
                 .py(px(4.))
                 .mx(px(-6.))
@@ -383,18 +385,22 @@ pub fn render_about_modal(
                         .text_color(hsla_from_rgb(chrome.text))
                 })
                 .on_click(move |_, window, cx| {
-                    on_open_issues(GITHUB_ISSUES_URL, window, cx);
+                    on_open_releases(GITHUB_RELEASES_URL, window, cx);
                 })
-                .child("Report an Issue"),
+                .child("Workspace Releases"),
         )
-        .child(close_button("about-close-footer-btn", theme, on_close_footer))
+        .child(close_button(
+            "about-close-footer-btn",
+            theme,
+            on_close_footer,
+        ))
         .into_any_element();
 
     modal_shell(
         "about-modal",
         420.,
         None,
-        "About mdview",
+        "About mdview Workspace",
         "Version, license, and project links",
         theme,
         on_close,
@@ -860,7 +866,10 @@ mod tests {
         assert!(APP_DESCRIPTION.contains("native local Markdown knowledge base"));
         assert_eq!(APP_VERSION, env!("CARGO_PKG_VERSION"));
         assert!(!APP_VERSION.is_empty());
-        assert_eq!(GITHUB_REPO_URL, "https://github.com/Xakura/mdview");
-        assert_eq!(GITHUB_ISSUES_URL, "https://github.com/Xakura/mdview/issues");
+        assert_eq!(GITHUB_REPO_URL, "https://github.com/kevotter/gpmd");
+        assert_eq!(
+            GITHUB_RELEASES_URL,
+            "https://github.com/kevotter/gpmd/releases"
+        );
     }
 }

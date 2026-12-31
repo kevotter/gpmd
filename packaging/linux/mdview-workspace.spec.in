@@ -1,0 +1,75 @@
+# Disable debuginfo subpackage and re-stripping because Cargo already strips release binaries.
+%global debug_package %{nil}
+%global __strip /bin/true
+%global __brp_check_rpaths %{nil}
+# Do not claim shared /usr/lib/.build-id paths for a prebuilt binary.
+%global _build_id_links none
+
+# Use explicit cross-distro runtime dependencies instead of host ELF auto-probes
+# so RPMs built on Ubuntu install cleanly on Fedora, RHEL, AlmaLinux, and openSUSE.
+AutoReqProv:    no
+
+Name:           mdview-workspace
+Version:        __RPM_VERSION__
+Release:        __RPM_RELEASE__%{?dist}
+Summary:        mdview Workspace - local Markdown reader and note editor
+
+License:        MIT
+URL:            https://github.com/kevotter/gpmd
+
+Source0:        %{name}
+Source1:        %{name}.desktop
+Source2:        %{name}.png
+Source3:        %{name}.svg
+Source4:        LICENSE
+Source5:        README.md
+
+BuildArch:      __RPM_ARCH__
+
+Requires:       glibc
+Requires:       fontconfig
+Requires:       libxkbcommon
+Requires:       libxkbcommon-x11
+Requires:       libxcb
+Requires:       libwayland-client
+Requires:       vulkan-loader
+
+%description
+Read, edit and organize Markdown notes in local folders.
+mdview Workspace is a fork of mdview by Xakura.
+
+%prep
+%setup -c -T
+cp -a %{SOURCE0} %{SOURCE1} %{SOURCE2} %{SOURCE3} %{SOURCE4} %{SOURCE5} .
+
+%build
+# Binary is prebuilt with cargo build --release.
+
+%install
+rm -rf %{buildroot}
+install -D -m 0755 %{name} %{buildroot}%{_bindir}/%{name}
+install -D -m 0644 %{name}.desktop %{buildroot}%{_datadir}/applications/%{name}.desktop
+install -D -m 0644 %{name}.png %{buildroot}%{_datadir}/icons/hicolor/512x512/apps/%{name}.png
+install -D -m 0644 %{name}.svg %{buildroot}%{_datadir}/icons/hicolor/scalable/apps/%{name}.svg
+
+%post
+if command -v gtk-update-icon-cache >/dev/null 2>&1; then
+  gtk-update-icon-cache -q -t -f %{_datadir}/icons/hicolor || :
+fi
+
+%postun
+if command -v gtk-update-icon-cache >/dev/null 2>&1; then
+  gtk-update-icon-cache -q -t -f %{_datadir}/icons/hicolor || :
+fi
+
+%files
+%license LICENSE
+%doc README.md
+%attr(0755, root, root) %{_bindir}/%{name}
+%{_datadir}/applications/%{name}.desktop
+%{_datadir}/icons/hicolor/512x512/apps/%{name}.png
+%{_datadir}/icons/hicolor/scalable/apps/%{name}.svg
+
+%changelog
+* __CHANGELOG_DATE__ kevotter <kevotter@users.noreply.github.com> - __RPM_VERSION__-__RPM_RELEASE__
+- Packaged mdview Workspace __RAW_VERSION__

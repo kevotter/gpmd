@@ -147,7 +147,7 @@ impl KeyAction {
             Self::ResetZoom => "Reset zoom",
             Self::ScrollToTop => "Scroll to top",
             Self::ScrollToBottom => "Scroll to bottom",
-            Self::Quit => "Quit mdview",
+            Self::Quit => "Quit mdview Workspace",
         }
     }
 
@@ -601,10 +601,9 @@ impl Keybindings {
         canonical_keystroke: &str,
         is_macos: bool,
     ) -> Option<KeyAction> {
-        KeyAction::ALL
-            .iter()
-            .copied()
-            .find(|&other| other != for_action && self.binding(other, is_macos) == canonical_keystroke)
+        KeyAction::ALL.iter().copied().find(|&other| {
+            other != for_action && self.binding(other, is_macos) == canonical_keystroke
+        })
     }
 
     /// Returns all pairs of actions currently sharing the same keystroke (e.g. from hand-edited config).

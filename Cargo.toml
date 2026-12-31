@@ -1,13 +1,18 @@
 [package]
-name = "mdview"
-version = "0.5.0"
+name = "mdview-workspace"
+version = "0.6.0-alpha.1"
+publish = false
 edition = "2021"
 description = "Local Markdown knowledge base with a native Rust and GPUI reader and note editor"
 license = "MIT"
-repository = "https://github.com/Xakura/mdview"
+repository = "https://github.com/kevotter/gpmd"
 readme = "README.md"
 keywords = ["markdown", "notes", "gpui", "desktop", "reader"]
 categories = ["gui", "text-processing"]
+
+# Keep the shared Rust library's import path separate from the installed program.
+[lib]
+name = "mdview"
 
 [dependencies]
 # Minimal pulldown-cmark: disable default `getopts` and `html` features to keep binary size small.

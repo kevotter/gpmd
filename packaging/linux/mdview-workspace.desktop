@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=mdview Workspace
+GenericName=Markdown Editor
+Comment=Read, edit and organize local Markdown notes
+Exec=mdview-workspace %f
+Icon=mdview-workspace
+Terminal=false
+Categories=Utility;TextEditor;
+StartupWMClass=mdview-workspace
+Keywords=markdown;md;notes;workspace;editor;

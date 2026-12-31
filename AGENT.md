@@ -9,7 +9,7 @@ Whenever code, features, UI chrome, configuration keys, or keyboard shortcuts ch
 1. `README.md` — features, usage, shortcuts table, and roadmap.
 2. `CHANGELOG.md` — `## [Unreleased]` in [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format (do not alter released sections).
 3. `WELCOME_MARKDOWN` in `src/app.rs` — built-in showcase document and shortcuts summary.
-4. `src/about.rs` — `Help → Keyboard Shortcuts` modal and `About mdview` metadata.
+4. `src/about.rs` — `Help → Keyboard Shortcuts` modal and `About mdview Workspace` metadata.
 
 ## Architecture Map
 
@@ -42,9 +42,9 @@ Locate modules here first; for large files (`app.rs`, `settings.rs`, `markdown.r
   - `src/selectable_text.rs` — drag/word/triple-click selection and link hit-testing element.
   - `src/scrollbar.rs` — `ListScrollbar`, `VerticalScrollbar`, `HorizontalScrollbar`.
   - `src/settings.rs` — 4-tab Settings modal (`Appearance`, `Typography`, `General`, `Shortcuts`).
-  - `src/about.rs` — `About mdview` and `Keyboard Shortcuts` modals.
+  - `src/about.rs` — `About mdview Workspace` and `Keyboard Shortcuts` modals.
   - `src/icons.rs` — embedded monochrome SVG `AssetSource` (`assets/icons/`).
-- **Packaging & CI**: `packaging/{macos,windows,linux}/`, `.github/workflows/{ci,release}.yml`.
+- **Packaging & CI**: `packaging/{macos,windows,linux}/`, `.github/workflows/{ci,release}.yml`. On this fork the package and binary are `mdview-workspace`; the library is `mdview`. Keep installation identities separate from the upstream reader. Follow [preview checks](docs/platform-notes.md#workspace-preview-packaging) before staging any release.
 - **Platform & GPUI known pitfalls**: see `docs/platform-notes.md` (read only when working on OS integration, window chrome, packaging, or remote media).
 - **Experimental workspace roadmap (`exp/workspace`)**: see `docs/workspace-roadmap.md` for the dual-edition Cargo Workspace plan, P0/P1/P2 optimization priorities, and branch conventions.
 

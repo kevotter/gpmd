@@ -204,10 +204,10 @@ impl Icon {
     }
 }
 
-/// Asset path for the embedded full-color application icon PNG (`assets/icon.png`).
-pub const APP_ICON_PATH: &str = "icon.png";
+/// Asset path for the embedded full-color Workspace icon.
+pub const APP_ICON_PATH: &str = "mdview-workspace.png";
 
-const APP_ICON_PNG: &[u8] = include_bytes!("../assets/icon.png");
+const APP_ICON_PNG: &[u8] = include_bytes!("../assets/mdview-workspace.png");
 
 /// Zero-size [`AssetSource`] serving embedded monochrome SVG icons and the app icon PNG from memory.
 #[derive(Debug, Default, Clone, Copy)]

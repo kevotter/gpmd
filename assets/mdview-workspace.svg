@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- Adapted from Xakura's mdview icon (MIT). The tab and note lines identify Workspace. -->
+  <defs>
+    <linearGradient id="folder" x2="0" y2="1">
+      <stop stop-color="#5EEAD4"/>
+      <stop offset="1" stop-color="#0D9488"/>
+    </linearGradient>
+    <linearGradient id="cover" x2="0" y2="1">
+      <stop stop-color="#21364B"/>
+      <stop offset="1" stop-color="#0D1725"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#folder)" d="M28 116Q28 40 104 40H196L244 86H408Q484 86 484 162V364H28Z"/>
+  <rect x="28" y="125" width="456" height="347" rx="72" fill="url(#cover)"/>
+  <path fill="#F0F6FC" d="M94 393V205H136L194 287L252 205H294V393H252V275L194 353L136 275V393Z"/>
+  <path fill="none" stroke="#5EEAD4" stroke-width="34" stroke-linecap="round" d="M350 229H410M350 299H410M350 369H382"/>
+</svg>

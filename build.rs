@@ -4,14 +4,20 @@ fn main() {
         return;
     }
 
-    println!("cargo:rerun-if-changed=assets/icon.ico");
+    println!("cargo:rerun-if-changed=assets/mdview-workspace.ico");
 
     // `Cargo.toml` restricts `winresource` to `[target.'cfg(windows)'.build-dependencies]`,
     // which Cargo evaluates against the host triple for build scripts.
     #[cfg(windows)]
     {
         let mut res = winresource::WindowsResource::new();
-        res.set_icon("assets/icon.ico");
+        // Explorer can display the executable's version strings in Open With.
+        res.set("ProductName", "mdview Workspace")
+            .set("FileDescription", "mdview Workspace")
+            .set("OriginalFilename", "mdview-workspace.exe")
+            .set("CompanyName", "kevotter")
+            .set("LegalCopyright", "Copyright (c) 2026 Xakura")
+            .set_icon("assets/mdview-workspace.ico");
         if let Err(err) = res.compile() {
             println!("cargo:warning=failed to embed Windows icon resource: {err}");
         }

@@ -1,29 +1,37 @@
-# <img src="assets/icon.png" alt="mdview icon" width="28" align="absmiddle" /> mdview
+# <img src="assets/mdview-workspace.png" alt="Workspace icon" width="28" align="absmiddle" /> mdview Workspace
 
-[![CI](https://github.com/Xakura/mdview/actions/workflows/ci.yml/badge.svg)](https://github.com/Xakura/mdview/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/Xakura/mdview)](https://github.com/Xakura/mdview/releases/latest)
+[![CI](https://github.com/kevotter/gpmd/actions/workflows/ci.yml/badge.svg?branch=exp%2Fworkspace)](https://github.com/kevotter/gpmd/actions/workflows/ci.yml)
+[![Previews](https://img.shields.io/github/v/release/kevotter/gpmd?include_prereleases)](https://github.com/kevotter/gpmd/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 A personal Markdown knowledge base built with **Rust** and **GPUI**. Open an ordinary folder, read first, edit notes when needed, and keep using your existing tools. There is no import step, background service, account or proprietary note format.
 
 > [!IMPORTANT]
-> **Experimental Branch (`exp/workspace`)**: This branch explores evolving `mdview` into a local-first Markdown knowledge workspace (potential full-featured sibling edition, name TBD) while `main` remains the strictly read-only, ultra-lightweight `mdview` viewer. Build this branch from source; see [docs/workspace-roadmap.md](docs/workspace-roadmap.md) for the dual-edition architecture plan and optimization priorities. The screenshot below shows the earlier reader.
+> **Independent preview · [0.6.0-alpha.1](docs/releases/v0.6.0-alpha.1.md)**. This fork of [LinuxHub-Group/gpmd](https://github.com/LinuxHub-Group/gpmd) by kevotter is based on the experimental `exp/workspace` branch, not an official upstream release. Workspace **can change your files**. Start with a copy of a local folder and keep an independent backup. For strictly read-only use, choose the [upstream mdview reader](https://github.com/LinuxHub-Group/gpmd/releases). The screenshot below shows the earlier reader.
 
 > [!NOTE]
-> **Pure Vibe Coding**: This repository is 100% vibe-coded with AI agents. It is shared as-is for exploration, learning, and daily lightweight reading—issues and PRs are welcome!
+> **Pure Vibe Coding**: This repository is 100% vibe-coded with AI agents. It is shared as-is for exploration, learning and testing. Feedback on this fork is welcome!
 
 ![mdview screenshot](docs/screenshot.png)
 
 ## Download
 
-Prebuilt binaries for **Windows (x86_64)**, **macOS (Apple Silicon)**, and **Linux (x86_64)** are available on the [Releases](https://github.com/Xakura/mdview/releases/latest) page.
+Check [Workspace Releases](https://github.com/kevotter/gpmd/releases) for published previews and `SHA256SUMS.txt`. If no preview is public yet, [build from source](#building-from-source). Look for `mdview-workspace-` assets, not the automatically generated source archives.
+
+| Platform | Try without an installer | Other packages |
+|---|---|---|
+| Windows x86_64 | ZIP (extract and run `mdview-workspace.exe`) | Standalone EXE or `-setup.exe` |
+| Linux x86_64 | `tar.gz` (extract and run `./mdview-workspace`) | DEB or RPM, package name `mdview-workspace` |
+| macOS Apple Silicon | ZIP containing `mdview Workspace.app` | DMG or command-line `tar.gz` |
+
+Workspace has its own executable, icon and default profile. The Windows installer uses `Program Files\mdview Workspace` and offers an optional **Open with** entry. The Mac bundle ID is `io.github.kevotter.mdview-workspace`. The Windows binaries are unsigned; the Mac app is ad-hoc signed, not notarized. If your device blocks a download, use a trusted source build or skip the preview rather than disabling system protections.
 
 ## Features
 
 - **Home and startup** — launch without a path to resume the last window, or start on Home with Open Folder, New Note, Open File and pinned or recent paths. Close the last note to return here. The Markdown showcase remains under **Help → Welcome Guide**.
 - **Local library** — open a folder, browse a lazy, virtualized tree, pin notes and folders to the Library Shelf, and revisit recent paths. Switch between up to 20 tabs; an older clean tab may be evicted, never an unsaved one. Tabs remember their reading positions. Open notes outside the current folder sit above the tree, separated by a thin line. Switching or closing the folder regroups them without closing notes.
 - **Connect notes** — search by name, saved source text, inline `#tags` or common YAML `tags:` forms. Inspect incoming relative Markdown links with Backlinks. Open a result at its source line, jump to a heading without hiding the file tree, or use Back / Forward. **Copy Markdown Link** in the tree generates a standard link relative to the active note.
-- **Standalone reading** — `mdview README.md` puts the file name, Split (when available) and external editor in the title bar. The document bar returns when you open the sidebar, edit, navigate between notes or need to resolve a conflict. Use **File → Close Note** to return home.
+- **Standalone reading** — `mdview-workspace README.md` puts the file name, Split (when available) and external editor in the title bar. The document bar returns when you open the sidebar, edit, navigate between notes or need to resolve a conflict. Use **File → Close Note** to return home.
 - **Read / Split / Source** — view searchable frontmatter, read the live preview on the left and edit the source on the right, or focus on the text. Narrow windows put the preview above the source. Native text handling includes IME, grapheme navigation, line numbers, undo/redo, indentation and display-only wrapping.
 - **Explicit saves and local recovery** — create notes and folders, rename notes, move notes to Trash, and recover drafts or older versions as new files. An **M** on a tab or in the sidebar marks unsaved edits. Hover it to reveal Save. Recovery is separate from the original files; see [Data and safety](#data-and-safety).
 
@@ -52,20 +60,20 @@ Prebuilt binaries for **Windows (x86_64)**, **macOS (Apple Silicon)**, and **Lin
 
 ```sh
 # Resume the last window, or start on Home
-mdview
+mdview-workspace
 
 # Open a Markdown file directly
-mdview path/to/README.md
+mdview-workspace path/to/README.md
 
 # Browse Markdown files in a folder
-mdview ./docs
+mdview-workspace ./docs
 
 # Opt into the old, shared storage location for this process
-mdview --legacy-profile ./notes
+mdview-workspace --legacy-profile ./notes
 
 # CLI flags
-mdview --help
-mdview --version
+mdview-workspace --help
+mdview-workspace --version
 ```
 
 ### Resuming work
@@ -83,7 +91,7 @@ mdview --version
 
 ### Data and safety
 
-**Upgrading from an early workspace build?** This branch uses `mdview-workspace` by default, separate from the reader's `mdview` folder. Nothing is automatically copied, moved or deleted. To find earlier drafts, run `mdview --legacy-profile [FOLDER]` and open **File → Recovery**. This opts into **reading and writing** the old settings, shelf and recovery store for the entire process. Close the reader first to avoid competing settings writes. See **Help → About** for the active profile. The notes themselves stay in place. An absolute `XDG_CONFIG_HOME` overrides the platform config root.
+**Upgrading from an early workspace build?** This branch uses `mdview-workspace` by default, separate from the reader's `mdview` folder. Nothing is automatically copied, moved or deleted. To find earlier drafts, run `mdview-workspace --legacy-profile [FOLDER]` and open **File → Recovery**. This opts into **reading and writing** the old settings, shelf and recovery store for the entire process. Close the reader first to avoid competing settings writes. See **Help → About** for the active profile. The notes themselves stay in place. An absolute `XDG_CONFIG_HOME` overrides the platform config root.
 
 - Only writable, regular `.md` notes (case insensitive) with valid UTF-8 and consistent line endings are editable. UTF-8 BOM and LF / CRLF are preserved on save. The editor opens notes up to 4 MiB; the reader rejects files larger than 32 MiB. Use an external editor for larger changes. Nonstandard files, links or unsuitable filesystem permissions can disable editing or prevent opening.
 - The local config directory listed above contains `shelf-v1.json` (up to 24 pinned and 32 recent **paths**) and `recovery-v1/` (**plaintext** drafts, images, previous contents and removed notes). Keep these files private. They are not a substitute for a backup. No automatic upload, encryption, sync or database conversion is performed.
@@ -122,17 +130,19 @@ Core shortcuts listed below can be customized interactively in **Options → Set
 | Scroll to Top | `Home` | `Home` | Yes |
 | Scroll to Bottom | `End` | `End` | Yes |
 | Close menu / modal / selection | `Esc` | `Esc` | No |
-| Quit mdview | `Ctrl+Q` | `Cmd+Q` | Yes |
+| Quit mdview Workspace | `Ctrl+Q` | `Cmd+Q` | Yes |
 
 ## Building from Source
 
 Requires the latest stable Rust toolchain (`rustc` / `cargo` with Edition 2021 support).
 
 ```sh
-cargo build --release
+git clone --branch exp/workspace https://github.com/kevotter/gpmd.git
+cd gpmd
+cargo build --release --locked
 ```
 
-The optimized, stripped binary is written to `target/release/mdview` (or `target\release\mdview.exe` on Windows).
+The optimized, stripped binary is written to `target/release/mdview-workspace` (or `target\release\mdview-workspace.exe` on Windows). A previous build's `mdview` executable is not updated by this command.
 
 ### Platform Notes
 

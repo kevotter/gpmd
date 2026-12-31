@@ -201,7 +201,10 @@ impl MdViewApp {
                             .truncate()
                             .font_weight(FontWeight::SEMIBOLD)
                             .text_size(px(22.))
-                            .child(root.map(name).unwrap_or_else(|| "Welcome to mdview".into())),
+                            .child(
+                                root.map(name)
+                                    .unwrap_or_else(|| "Welcome to mdview Workspace".into()),
+                            ),
                     ),
             )
             .when(root.is_none(), |el| {

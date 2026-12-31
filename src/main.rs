@@ -1,6 +1,6 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
-//! Entry point for `mdview` — a native, folder-based Markdown knowledge base.
+//! Entry point for `mdview-workspace` — a native, folder-based Markdown knowledge base.
 
 mod about;
 mod app;
@@ -30,6 +30,9 @@ use mdview::config::{AppConfig, StorageProfile};
 use crate::app::{MdViewApp, Session};
 use crate::icons::Icons;
 
+const APP_NAME: &str = "mdview Workspace";
+const APP_ID: &str = "io.github.kevotter.mdview-workspace";
+
 /// Coordinates macOS `application:openURLs:` events across cold launch (before `run` fires)
 /// and warm/late delivery (after `on_finish_launching` has created the `App`).
 enum OpenUrlState {
@@ -54,15 +57,15 @@ fn parse_cli_arg() -> Option<PathBuf> {
         match s {
             "-h" | "--help" => {
                 println!(
-                    "mdview {} — Local Markdown knowledge base\n\n\
-                     USAGE:\n    mdview [--legacy-profile] [FILE.md | FOLDER]\n\n\
+                    "{APP_NAME} {} — Local Markdown knowledge base\n\n\
+                     USAGE:\n    mdview-workspace [--legacy-profile] [FILE.md | FOLDER]\n\n\
                      OPTIONS:\n    --legacy-profile  Use the original mdview settings, shelf and drafts instead of mdview-workspace\n    -h, --help        Show this help message\n    -V, --version     Show version",
                     env!("CARGO_PKG_VERSION")
                 );
                 std::process::exit(0);
             }
             "-V" | "--version" => {
-                println!("mdview {}", env!("CARGO_PKG_VERSION"));
+                println!("{} {}", env!("CARGO_BIN_NAME"), env!("CARGO_PKG_VERSION"));
                 std::process::exit(0);
             }
             _ => {}
@@ -162,7 +165,7 @@ fn create_window(
             WindowBounds::Windowed(Bounds::centered(None, size(px(1060.), px(760.)), cx))
         })),
         titlebar: Some(TitlebarOptions {
-            title: Some("mdview".into()),
+            title: Some(APP_NAME.into()),
             appears_transparent: true,
             // On macOS, GPUI sizes `NSTitlebarContainerView` to `button_height + 2 * y`
             // (~16pt standard button frame). `y = 9.5pt` centers the traffic lights at
@@ -174,6 +177,8 @@ fn create_window(
                 None
             },
         }),
+        // Match the Linux desktop file's basename on Wayland and X11.
+        app_id: Some(env!("CARGO_BIN_NAME").into()),
         window_decorations: Some(WindowDecorations::Client),
         focus: true,
         ..Default::default()
@@ -263,6 +268,7 @@ fn main() {
     });
 
     app.run(move |cx: &mut App| {
+        cx.set_app_identity(APP_ID, APP_NAME);
         // Quit is handled per window so unsaved drafts are never bypassed.
 
         let mut startup_paths: Vec<PathBuf> = initial_path.into_iter().collect();

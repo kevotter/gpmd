@@ -29,7 +29,7 @@ use mdview::markdown::{self, plain_text, Block, Document};
 use mdview::theme::{Rgb, Theme, ThemeMode, ThemePreference};
 
 use crate::about::{
-    render_about_modal, render_shortcuts_modal, HelpModal, GITHUB_ISSUES_URL, GITHUB_REPO_URL,
+    render_about_modal, render_shortcuts_modal, HelpModal, GITHUB_RELEASES_URL, GITHUB_REPO_URL,
 };
 use crate::diagram::{render_rich_block, RichRenderCache, RichRenderKey, RICH_RENDER_DPR};
 use crate::icons::{icon_svg, Icon};
@@ -225,7 +225,9 @@ pub fn bind_keys(cx: &mut App, keybindings: &Keybindings) {
 }
 
 /// Built-in showcase available from Home and Help → Welcome Guide.
-pub const WELCOME_MARKDOWN: &str = r#"# mdview
+pub const WELCOME_MARKDOWN: &str = r#"# mdview Workspace
+
+**First Public Preview · 0.6.0-alpha.1** — This independent build of [gpmd](https://github.com/LinuxHub-Group/gpmd) can write notes. Try it on a copy of your folder and keep a separate backup. For read-only use, choose the upstream **mdview** reader.
 
 Your Markdown folder is your **personal knowledge base**. No import, server or proprietary notebook format.
 
@@ -246,7 +248,7 @@ Choose **Open Folder** on Home or drop a folder here. Pick a note to read, or pr
 
 - **Light, Dark or System**: select **System** under **Options → Settings → Appearance** to follow your desktop. Toggling the theme manually pins a fixed palette.
 - **Text antialiasing**: on Windows and Linux, compare **Auto**, **Grayscale** and **Subpixel** in **Settings → Appearance → Text Rendering**. The sample and open windows update immediately. Auto follows the platform; unsupported subpixel rendering falls back to grayscale. macOS uses native smoothing.
-- **Browse a folder tree**: use **File → Open Folder…**, drop a directory or run `mdview ./docs`. Click the root to fold it. Unrelated open notes appear above the tree. Hidden and non-Markdown files are shown by default; select **Markdown Only** in **Settings → General** to filter them. Use the heading button on the right or **View → Jump to Heading** for chapters.
+- **Browse a folder tree**: use **File → Open Folder…**, drop a directory or run `mdview-workspace ./docs`. Click the root to fold it. Unrelated open notes appear above the tree. Hidden and non-Markdown files are shown by default; select **Markdown Only** in **Settings → General** to filter them. Use the heading button on the right or **View → Jump to Heading** for chapters.
 - **Find in document**: press `Ctrl+F` / `Cmd+F`, then `Enter` or `Shift+Enter` to move between highlighted matches. Press `Esc` to close Find.
 - **Live reload**: saved notes refresh in place. If the disk version changes while you are writing, inspect it and save a copy or explicitly reload. Unsaved text is never silently merged. If sync software blocks a save, check the original and recovery files before trying a regular local copy.
 - **Virtualized rendering** via GPUI `ListState` with visible Zed-style scrollbars so multi-megabyte documents scroll smoothly.
@@ -258,7 +260,7 @@ Choose **Open Folder** on Home or drop a folder here. Pick a note to read, or pr
 
 > **Tip:** Click the status bar controls in the bottom-right corner to toggle theme, code wrap, reading width, or font size instantly.
 >
-> > **Storage:** preferences, shelf and recovery use the separate `mdview-workspace` profile. Start with `mdview --legacy-profile` to access early builds' `mdview` data. Nothing is migrated automatically. Check **Help → About** for the active profile.
+> > **Storage:** preferences, shelf and recovery use the separate `mdview-workspace` profile. Start with `mdview-workspace --legacy-profile` to access early builds' `mdview` data. Nothing is migrated automatically. Check **Help → About** for the active profile.
 
 ## Syntax Highlighting
 
@@ -274,8 +276,8 @@ pub fn load_preview(source: &str) -> usize {
 ```
 
 ```sh
-# Launch mdview directly on a README or specification
-mdview README.md
+# Launch Workspace directly on a README or specification
+mdview-workspace README.md
 ```
 
 ## Tables & Lists
@@ -1257,11 +1259,11 @@ impl MdViewApp {
                 .and_then(|n| n.to_str())
                 .unwrap_or("Document");
             let marker = if self.unsaved() { "* " } else { "" };
-            format!("{marker}{name} — mdview")
+            format!("{marker}{name} — {}", crate::APP_NAME)
         } else if let Some(doc_title) = &self.document.title {
-            format!("{doc_title} — mdview")
+            format!("{doc_title} — {}", crate::APP_NAME)
         } else {
-            "mdview".to_string()
+            crate::APP_NAME.to_string()
         };
         window.set_window_title(&title);
     }
@@ -2415,7 +2417,7 @@ impl MdViewApp {
                     .font_weight(FontWeight::SEMIBOLD)
                     .text_color(hsla_from_rgb(chrome.text))
                     .child(reader.map_or_else(
-                        || "mdview".to_string(),
+                        || crate::APP_NAME.to_string(),
                         |r| r.name.to_string_lossy().into_owned(),
                     )),
             )
@@ -2943,22 +2945,22 @@ impl MdViewApp {
                         }),
                     ))
                     .child(menu_item(
-                        "menu-help-issue",
-                        "Report an Issue",
+                        "menu-help-releases",
+                        "Workspace Releases",
                         None,
                         false,
                         true,
                         self.theme,
                         cx.listener(|this, _, _, cx| {
                             this.dismiss_menus();
-                            cx.open_url(GITHUB_ISSUES_URL);
+                            cx.open_url(GITHUB_RELEASES_URL);
                             cx.notify();
                         }),
                     ))
                     .child(menu_separator(self.theme))
                     .child(menu_item(
                         "menu-help-about",
-                        "About mdview",
+                        "About mdview Workspace",
                         None,
                         false,
                         true,
@@ -3796,9 +3798,9 @@ impl MdViewApp {
                                         .text_color(hsla_from_rgb(chrome.text_muted))
                                         .child(match ext_badge {
                                             Some(ext) => format!(
-                                                "{ext} files aren't supported — mdview only renders Markdown."
+                                                "{ext} files aren't supported — Workspace only renders Markdown."
                                             ),
-                                            None => "This file type isn't supported — mdview only renders Markdown.".to_string(),
+                                            None => "This file type isn't supported — Workspace only renders Markdown.".to_string(),
                                         }),
                                 ),
                         )

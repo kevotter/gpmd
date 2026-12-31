@@ -2938,8 +2938,8 @@ dependencies = [
 ]
 
 [[package]]
-name = "mdview"
-version = "0.5.0"
+name = "mdview-workspace"
+version = "0.6.0-alpha.1"
 dependencies = [
  "async-channel",
  "gpui",

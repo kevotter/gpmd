@@ -1,220 +1,158 @@
 name: Release
 
+# Publishing a reviewed draft creates its tag. Never publish (or rebuild) on a tag push.
 on:
-  push:
-    tags: ["v*"]
   workflow_dispatch:
     inputs:
       platform:
-        description: "Platform(s) to build"
+        description: Platform(s) to build
         type: choice
-        default: windows
-        options:
-          - all
-          - windows
-          - macos
-          - linux
+        default: all
+        options: [all, windows, linux, macos]
+      draft:
+        description: Create a new preview draft after all three builds pass (exp/workspace only)
+        type: boolean
+        default: false
 
 concurrency:
   group: release-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 permissions:
-  contents: write
+  contents: read
 
 env:
   CARGO_TERM_COLOR: always
 
 jobs:
-  build-windows:
-    name: Build Windows (x86_64)
-    if: github.event_name == 'push' || inputs.platform == 'all' || inputs.platform == 'windows'
-    runs-on: windows-latest
+  build:
+    name: Package ${{ matrix.platform }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { platform: windows, os: windows-latest, target: x86_64-pc-windows-msvc }
+          - { platform: linux, os: ubuntu-24.04, target: x86_64-unknown-linux-gnu }
+          # Use Apple's SDK to cross-build on the Intel pool when ARM runners are scarce.
+          - { platform: macos, os: macos-15-intel, target: aarch64-apple-darwin }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
     steps:
-      - uses: actions/checkout@v4
-
-      - uses: dtolnay/rust-toolchain@stable
+      - name: Check out the selected commit
+        if: inputs.platform == 'all' || inputs.platform == matrix.platform
+        uses: actions/checkout@v4
         with:
-          targets: x86_64-pc-windows-msvc
-
-      - uses: Swatinem/rust-cache@v2
-        with:
-          key: windows-x86_64
-
-      - name: Extract version
-        shell: pwsh
-        run: |
-          $cargoToml = Get-Content Cargo.toml -Raw
-          if ($cargoToml -match '(?m)^version\s*=\s*"([^"]+)"') {
-            $ver = $matches[1]
-          } else {
-            throw "Failed to extract version from Cargo.toml"
-          }
-          $base = ($ver -replace '[-+].*$', '')
-          $parts = @($base.Split('.'))
-          while ($parts.Count -lt 4) { $parts += '0' }
-          $viVer = ($parts[0..3] -join '.')
-          "APP_VERSION=$ver" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
-          "APP_VI_VERSION=$viVer" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
-
-      - name: Build release binary
-        run: cargo build --release --target x86_64-pc-windows-msvc
-
-      - name: Ensure NSIS is installed
-        shell: pwsh
-        run: |
-          $nsis = Get-Command makensis -ErrorAction SilentlyContinue
-          if (-not $nsis -and (Test-Path "C:\Program Files (x86)\NSIS\makensis.exe")) {
-            "C:\Program Files (x86)\NSIS" | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
-          } elseif (-not $nsis) {
-            choco install nsis -y --no-progress
-            "C:\Program Files (x86)\NSIS" | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
-          }
-
-      - name: Package Windows artifacts
-        shell: pwsh
-        run: |
-          $distDir = Join-Path $env:GITHUB_WORKSPACE "dist"
-          $binPath = Join-Path $env:GITHUB_WORKSPACE "target\x86_64-pc-windows-msvc\release\mdview.exe"
-          $setupPath = Join-Path $distDir "mdview-windows-x86_64-setup.exe"
-          New-Item -ItemType Directory -Force -Path $distDir | Out-Null
-          Copy-Item $binPath (Join-Path $distDir "mdview-windows-x86_64.exe") -Force
-          Compress-Archive -Path $binPath, "README.md", "LICENSE" -DestinationPath (Join-Path $distDir "mdview-windows-x86_64.zip") -Force
-          makensis `
-            "-DVERSION=$env:APP_VERSION" `
-            "-DVI_VERSION=$env:APP_VI_VERSION" `
-            "-DREPO_ROOT=$env:GITHUB_WORKSPACE" `
-            "-DAPP_EXE=$binPath" `
-            "-DOUTPUT_FILE=$setupPath" `
-            "packaging\windows\mdview.nsi"
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: windows-x86_64
-          path: dist/*
-
-  build-linux:
-    name: Build Linux (x86_64)
-    if: github.event_name == 'push' || inputs.platform == 'all' || inputs.platform == 'linux'
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v4
-
+          persist-credentials: false
       - name: Install Linux dependencies
+        if: runner.os == 'Linux' && (inputs.platform == 'all' || inputs.platform == 'linux')
         run: |
           sudo apt-get update
-          sudo apt-get install -y \
-            build-essential \
-            pkg-config \
-            libfontconfig-dev \
-            libwayland-dev \
-            libxkbcommon-dev \
-            libxcb1-dev \
-            libxkbcommon-x11-dev \
-            libvulkan1 \
-            rpm
-
+          sudo apt-get install -y build-essential pkg-config libfontconfig-dev libwayland-dev \
+            libxkbcommon-dev libxcb1-dev libxkbcommon-x11-dev libvulkan1 rpm desktop-file-utils
       - uses: dtolnay/rust-toolchain@stable
+        if: inputs.platform == 'all' || inputs.platform == matrix.platform
         with:
-          targets: x86_64-unknown-linux-gnu
-
+          targets: ${{ matrix.target }}
       - uses: Swatinem/rust-cache@v2
+        if: inputs.platform == 'all' || inputs.platform == matrix.platform
         with:
-          key: linux-x86_64
-
-      - name: Extract version
-        run: |
-          APP_VERSION="$(sed -nE 's/^version[[:space:]]*=[[:space:]]*"([^"]+)".*/\1/p' Cargo.toml | head -n1)"
-          if [[ -z "${APP_VERSION}" ]]; then
-            echo "Failed to extract version from Cargo.toml" >&2
-            exit 1
-          fi
-          echo "APP_VERSION=${APP_VERSION}" >> "${GITHUB_ENV}"
-
-      - name: Build release binary
-        run: cargo build --release --target x86_64-unknown-linux-gnu
-
-      - name: Package Linux artifacts
+          key: preview-${{ matrix.target }}
+      - name: Build from locked dependencies
+        if: inputs.platform == 'all' || inputs.platform == matrix.platform
+        shell: bash
         run: |
           set -euo pipefail
-          BIN="target/x86_64-unknown-linux-gnu/release/mdview"
-          mkdir -p dist
-          tar -czf "dist/mdview-linux-x86_64.tar.gz" -C "target/x86_64-unknown-linux-gnu/release" mdview -C "${GITHUB_WORKSPACE}" README.md LICENSE
-          bash packaging/linux/build-deb.sh \
-            --binary "${BIN}" \
-            --version "${APP_VERSION}" \
-            --arch amd64 \
-            --out-dir dist
-          bash packaging/linux/build-rpm.sh \
-            --binary "${BIN}" \
-            --version "${APP_VERSION}" \
-            --arch x86_64 \
-            --out-dir dist
-
+          version=$(cargo metadata --locked --format-version 1 --no-deps | jq -er '.packages[] | select(.name == "mdview-workspace") | .version')
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+-(alpha|beta|rc)\.[0-9]+$ ]]
+          echo "APP_VERSION=$version" >> "$GITHUB_ENV"
+          echo "BIN_DIR=target/${{ matrix.target }}/release" >> "$GITHUB_ENV"
+          cargo build --release --locked --target ${{ matrix.target }} --bin mdview-workspace
+          mkdir dist
+      - name: Windows portable and NSIS installer
+        if: runner.os == 'Windows' && (inputs.platform == 'all' || inputs.platform == 'windows')
+        shell: pwsh
+        run: |
+          $nsis = 'C:\Program Files (x86)\NSIS\makensis.exe'
+          if (!(Test-Path $nsis)) { choco install nsis -y --no-progress }
+          $bin = Join-Path $env:GITHUB_WORKSPACE "$env:BIN_DIR/mdview-workspace.exe"
+          $base = Join-Path $env:GITHUB_WORKSPACE 'dist/mdview-workspace-windows-x86_64'
+          Copy-Item $bin "$base.exe"
+          Compress-Archive -Path $bin, 'README.md', 'LICENSE' -DestinationPath "$base.zip"
+          $numeric = ($env:APP_VERSION -split '-')[0] + '.0'
+          & $nsis "-DVERSION=$env:APP_VERSION" "-DVI_VERSION=$numeric" `
+            "-DREPO_ROOT=$env:GITHUB_WORKSPACE" "-DAPP_EXE=$bin" "-DOUTPUT_FILE=$base-setup.exe" `
+            'packaging\windows\mdview.nsi'
+          if ($LASTEXITCODE -ne 0) { throw 'NSIS failed' }
+      - name: Linux portable, Debian and RPM packages
+        if: runner.os == 'Linux' && (inputs.platform == 'all' || inputs.platform == 'linux')
+        run: |
+          set -euo pipefail
+          bin="$BIN_DIR/mdview-workspace"
+          test "$("$bin" --version)" = "mdview-workspace $APP_VERSION"
+          desktop-file-validate packaging/linux/mdview-workspace.desktop
+          tar -czf dist/mdview-workspace-linux-x86_64.tar.gz -C "$BIN_DIR" mdview-workspace -C "$GITHUB_WORKSPACE" README.md LICENSE
+          bash packaging/linux/build-deb.sh --binary "$bin" --version "$APP_VERSION" --arch amd64 --out-dir dist
+          bash packaging/linux/build-rpm.sh --binary "$bin" --version "$APP_VERSION" --arch x86_64 --out-dir dist
+          test "$(dpkg-deb -f dist/*.deb Package)" = mdview-workspace
+          test "$(rpm -qp --queryformat '%{NAME}' dist/*.rpm)" = mdview-workspace
+          dpkg-deb -c dist/*.deb
+          rpm -qpl dist/*.rpm
+          # Keep '~' in the internal package versions but not in GitHub asset names.
+          mv dist/*.deb dist/mdview-workspace-linux-amd64.deb
+          mv dist/*.rpm dist/mdview-workspace-linux-x86_64.rpm
+      - name: Apple Silicon portable, app bundle and disk image
+        if: runner.os == 'macOS' && (inputs.platform == 'all' || inputs.platform == 'macos')
+        run: |
+          set -euo pipefail
+          tar -czf dist/mdview-workspace-macos-aarch64.tar.gz -C "$BIN_DIR" mdview-workspace -C "$GITHUB_WORKSPACE" README.md LICENSE
+          bash packaging/macos/package.sh --binary "$BIN_DIR/mdview-workspace" --arch aarch64 \
+            --version "$APP_VERSION" --out-dir dist --format both
       - uses: actions/upload-artifact@v4
+        if: inputs.platform == 'all' || inputs.platform == matrix.platform
         with:
-          name: linux-x86_64
+          name: preview-${{ matrix.platform }}
           path: dist/*
+          if-no-files-found: error
+          compression-level: 0
 
-  build-macos:
-    name: Build macOS (arm64)
-    if: github.event_name == 'push' || inputs.platform == 'all' || inputs.platform == 'macos'
-    runs-on: macos-15
+  draft:
+    name: Stage a private release draft for review
+    needs: build
+    if: inputs.draft && inputs.platform == 'all' && github.ref == 'refs/heads/exp/workspace' && github.repository == 'kevotter/gpmd'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
-
-      - uses: dtolnay/rust-toolchain@stable
         with:
-          targets: aarch64-apple-darwin
-
-      - uses: Swatinem/rust-cache@v2
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
         with:
-          key: macos-aarch64
-
-      - name: Extract version
-        run: |
-          APP_VERSION="$(sed -nE 's/^version[[:space:]]*=[[:space:]]*"([^"]+)".*/\1/p' Cargo.toml | head -n1)"
-          if [[ -z "${APP_VERSION}" ]]; then
-            echo "Failed to extract version from Cargo.toml" >&2
-            exit 1
-          fi
-          echo "APP_VERSION=${APP_VERSION}" >> "${GITHUB_ENV}"
-
-      - name: Build macOS aarch64
-        run: cargo build --release --target aarch64-apple-darwin
-
-      - name: Package macOS artifacts
+          pattern: preview-*
+          path: dist
+          merge-multiple: true
+      - name: Check the complete set and compute SHA-256
+        working-directory: dist
         run: |
           set -euo pipefail
-          mkdir -p dist
-          tar -czf "dist/mdview-macos-aarch64.tar.gz" -C "target/aarch64-apple-darwin/release" mdview -C "${GITHUB_WORKSPACE}" README.md LICENSE
-          bash packaging/macos/package.sh \
-            --binary "target/aarch64-apple-darwin/release/mdview" \
-            --arch aarch64 \
-            --version "${APP_VERSION}" \
-            --out-dir dist \
-            --format both
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: macos
-          path: dist/*
-
-  release:
-    name: Publish GitHub Release
-    needs: [build-windows, build-linux, build-macos]
-    if: always() && startsWith(github.ref, 'refs/tags/v') && (needs.build-windows.result == 'success' || needs.build-linux.result == 'success' || needs.build-macos.result == 'success')
-    runs-on: ubuntu-latest
-    steps:
-      - name: Download build artifacts
-        uses: actions/download-artifact@v4
-        with:
-          path: artifacts
-          merge-multiple: true
-
-      - name: Create GitHub Release
-        uses: softprops/action-gh-release@v2
-        with:
-          prerelease: ${{ contains(github.ref_name, '-') }}
-          generate_release_notes: true
-          files: artifacts/*
+          expected=(mdview-workspace-{windows-x86_64{.exe,-setup.exe,.zip},linux-{x86_64.tar.gz,amd64.deb,x86_64.rpm},macos-aarch64{.dmg,.zip,.tar.gz}})
+          files=(*)
+          test "${#files[@]}" = 9
+          for file in "${expected[@]}"; do test -s "$file"; done
+          sha256sum "${expected[@]}" > SHA256SUMS.txt
+          sha256sum --check SHA256SUMS.txt
+      - name: Create a draft, never overwrite a release or move a tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version=$(python3 -c 'import tomllib; print(tomllib.load(open("Cargo.toml", "rb"))["package"]["version"])')
+          tag="v$version"
+          refs=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/$tag" --jq '.[].ref')
+          if grep -Fxq "refs/tags/$tag" <<< "$refs"; then echo 'Tag already exists'; exit 1; fi
+          releases=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases" --jq '.[].tag_name')
+          if grep -Fxq "$tag" <<< "$releases"; then echo 'Release or draft already exists'; exit 1; fi
+          gh release create "$tag" --draft --prerelease --latest=false --target "$GITHUB_SHA" \
+            --title "mdview Workspace $tag — First Public Preview" \
+            --notes-file "docs/releases/$tag.md" dist/*

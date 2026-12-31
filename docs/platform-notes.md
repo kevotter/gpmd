@@ -2,6 +2,12 @@
 
 Known platform-specific quirks and GPUI `0.3.0` behaviors for `mdview`. Read this document only when modifying OS integration, window chrome, packaging, or media loading — keeping these notes out of `AGENT.md` keeps default session context lean.
 
+## Workspace preview packaging
+
+- On `kevotter/gpmd` only, update the Cargo version and lockfile, notes at `docs/releases/v<VERSION>.md`, in-app guide, changelog, README and installer defaults together. Check `cargo metadata --locked --no-deps --format-version 1`: the binary is `mdview-workspace`, the Rust library is `mdview`. The Linux desktop ID matches the binary. macOS and Windows use `io.github.kevotter.mdview-workspace`.
+- Run **Actions → Release** manually on `exp/workspace`. Single-platform runs and the default unchecked `draft` option produce CI artifacts only. With `all` and `draft` selected, three successful builds and nine nonempty packages are required to stage a new prerelease draft plus checksums, targeting the exact dispatch SHA. Never pre-create the tag. A failed upload may leave a partial draft: review it before retrying. Do not overwrite releases. Publishing is a separate manual decision; publishing a draft creates its tag and does not rebuild.
+- Review the draft SHA, assets and SHA-256, test/Clippy results and native smoke checks before publishing. In a clean test account, install beside the original reader, check both launchers, icons and profile locations, open a temporary copy of a note and verify default associations are unchanged. Uninstall the preview and verify the original reader, test note and recovery directory remain. Confirm `Open with` on Windows is opt-in. Check Linux package lists and prerelease ordering (`~alpha.1` before final). Verify the Mac bundle on Apple Silicon: cross-building on Intel and checking `lipo` and an ad-hoc signature do not test startup, Gatekeeper or Finder behavior.
+
 ## macOS (`gpui_platform_macos 0.3.0`)
 
 - **Traffic light vertical alignment (`src/main.rs`)**:

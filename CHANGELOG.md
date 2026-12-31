@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Preview: mdview Workspace 0.6.0-alpha.1
+- Independent **kevotter/gpmd** preview, not an upstream reader update. The application, icon, `mdview-workspace` binary, Linux packages, Windows installer, Mac bundle and default profile are separate from `mdview`. The Rust library remains `mdview`.
+- Help and About now link to this fork and its Releases. The manual release workflow can stage a draft for review only after Windows, Linux and Apple Silicon packaging succeed; it never publishes automatically. See [preview notes](docs/releases/v0.6.0-alpha.1.md).
+
 ### Added
 - Windows and Linux: Settings → Appearance → Text Rendering now offers Auto, Grayscale and Subpixel text antialiasing, a live prose/code preview and immediate updates across windows. `text_antialiasing` defaults to `"auto"`; macOS keeps native smoothing.
 - **Dismiss** beside **Open recovery** hides the earlier-draft reminder for the current tab without removing the draft or suppressing conflict warnings.
@@ -162,7 +166,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Heading Outline sidebar, `#anchor` jumps, relative `.md` links, drag-and-drop file loading, local image rendering with `[alt]` fallback, and TOML config persistence.
 - Cross-platform release builds for Windows, macOS, and Linux.
 
-[Unreleased]: https://github.com/LinuxHub-Group/gpmd/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/kevotter/gpmd/compare/a98dec9...exp/workspace
 [0.5.0]: https://github.com/LinuxHub-Group/gpmd/compare/v0.4.2...v0.5.0
 [0.4.2]: https://github.com/LinuxHub-Group/gpmd/compare/v0.4.1...v0.4.2
 [0.4.1]: https://github.com/LinuxHub-Group/gpmd/compare/v0.4.0...v0.4.1

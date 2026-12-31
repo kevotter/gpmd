@@ -5,23 +5,25 @@
   <key>CFBundleDevelopmentRegion</key>
   <string>en</string>
   <key>CFBundleDisplayName</key>
-  <string>mdview</string>
+  <string>mdview Workspace</string>
   <key>CFBundleExecutable</key>
-  <string>mdview</string>
+  <string>mdview-workspace</string>
   <key>CFBundleIconFile</key>
-  <string>mdview</string>
+  <string>mdview-workspace.icns</string>
   <key>CFBundleIdentifier</key>
-  <string>io.github.xakura.mdview</string>
+  <string>io.github.kevotter.mdview-workspace</string>
   <key>CFBundleInfoDictionaryVersion</key>
   <string>6.0</string>
   <key>CFBundleName</key>
-  <string>mdview</string>
+  <string>mdview Workspace</string>
   <key>CFBundlePackageType</key>
   <string>APPL</string>
   <key>CFBundleShortVersionString</key>
   <string>__SHORT_VERSION__</string>
   <key>CFBundleVersion</key>
   <string>__BUNDLE_VERSION__</string>
+  <key>MDViewWorkspaceVersion</key>
+  <string>__FULL_VERSION__</string>
   <key>LSApplicationCategoryType</key>
   <string>public.app-category.utilities</string>
   <key>LSMinimumSystemVersion</key>
@@ -40,7 +42,7 @@
       <key>CFBundleTypeRole</key>
       <string>Viewer</string>
       <key>CFBundleTypeIconFile</key>
-      <string>mdview</string>
+      <string>mdview-workspace.icns</string>
       <key>LSHandlerRank</key>
       <string>Alternate</string>
       <key>CFBundleTypeExtensions</key>
