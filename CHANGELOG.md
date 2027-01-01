@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - View PNG, JPEG, GIF, WebP and BMP as fitted still images. File previews support relative links, navigation, manual reload and lazy session restore, without enabling note editing or adding files to full-text scans. Unsupported content offers an explicit external-open action.
 
 ### Changed
+- Start opening explicit paths while the native window initializes. Keep file checks, change watching and stale-request cancellation on the same path as in-window navigation.
 - Halve editor index storage on 64-bit systems, release excess capacity after large deletions and speed up long ASCII lines. Keep the 4 MiB editing limit and UTF-16 input semantics.
 - Add an offline clipboard fixture shared by the Windows field checklist and converter tests.
 - Preserve exact preview offsets and blank source lines on repeated navigation. Place the caret at EOF when resuming the end of a note without a trailing newline.
