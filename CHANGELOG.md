@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - View PNG, JPEG, GIF, WebP and BMP as fitted still images. File previews support relative links, navigation, manual reload and lazy session restore, without enabling note editing or adding files to full-text scans. Unsupported content offers an explicit external-open action.
 
 ### Changed
+- Reuse up to three recent clean Markdown parses within a 48 MiB estimated budget. Recheck file content, identity and access on every open; never substitute a cached parse for an unsaved draft or explicit reload.
 - Defer full preview parsing while editing in Source. Live line and size counters use the editor index. Jump to Heading, Split and Read refresh from the latest edit, independently of backups and saves.
 
 ### Fixed
