@@ -164,13 +164,15 @@ cargo test --release --lib benchmark_markdown_parse -- --ignored --nocapture
 
 ## Roadmap & Non-Goals
 
+**Current development plan:** [Native workspace TODO (中文)](docs/native-workspace-todo.md). This fork prioritizes a single Rust + GPUI knowledge workspace. The original dual-edition experiment below is retained for context.
+
 ### Non-Goals
 - **Reading and personal notes, not an IDE**: no general code editing, shell, plugin platform, mandatory account or hosted vault. Use `Ctrl+E` / `Cmd+E` to hand off the on-disk file to a dedicated editor.
 - **No Electron / bundled browser runtime**: everything renders natively via GPUI with event-driven updates (0% idle CPU/GPU).
 
 ### Experimental TODO (`exp/workspace`)
 
-Active stabilization and optimization targets before deciding graduation into a dual-edition Cargo Workspace (see full technical plan in [docs/workspace-roadmap.md](docs/workspace-roadmap.md)):
+Original stabilization and optimization targets for the [dual-edition experiment](docs/workspace-roadmap.md):
 
 - [x] **P0 — Multi-OS CI**: run locked tests and Clippy on Linux x86-64/ARM64, Windows and macOS for pushes and PRs targeting `exp/workspace`.
 - [x] **P0 — Native file operations**: Windows save, rename, Trash and conflicts tested on local disk; shared Unix open flags tested on Linux x86-64 and ARM64.
