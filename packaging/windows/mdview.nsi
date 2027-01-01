@@ -3,7 +3,7 @@
 ;
 ; Usage (from repo root):
 ;   makensis \
-;     -DVERSION=0.6.0-alpha.1 \
+;     -DVERSION=0.6.0-alpha.2 \
 ;     -DVI_VERSION=0.6.0.0 \
 ;     -DREPO_ROOT="C:\path\to\gpmd" \
 ;     -DAPP_EXE="C:\path\to\mdview-workspace.exe" \
@@ -29,7 +29,7 @@ SetCompressor /SOLID lzma
 !define APP_DESCRIPTION "Local Markdown workspace for reading and editing notes, based on Xakura/mdview"
 
 !ifndef VERSION
-  !define VERSION "0.6.0-alpha.1"
+  !define VERSION "0.6.0-alpha.2"
 !endif
 
 ; Windows PE version info requires strictly numeric X.X.X.X format.

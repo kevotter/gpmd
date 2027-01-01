@@ -227,7 +227,7 @@ pub fn bind_keys(cx: &mut App, keybindings: &Keybindings) {
 /// Built-in showcase available from Home and Help → Welcome Guide.
 pub const WELCOME_MARKDOWN: &str = r#"# mdview Workspace
 
-**First Public Preview · 0.6.0-alpha.1** — This independent build of [gpmd](https://github.com/LinuxHub-Group/gpmd) can write notes. Try it on a copy of your folder and keep a separate backup. For read-only use, choose the upstream **mdview** reader.
+**Public Preview · 0.6.0-alpha.2** — This independent build of [gpmd](https://github.com/LinuxHub-Group/gpmd) can write notes. Try it on a copy of your folder and keep a separate backup. For read-only use, choose the upstream **mdview** reader.
 
 Your Markdown folder is your **personal knowledge base**. No import, server or proprietary notebook format.
 

@@ -154,5 +154,5 @@ jobs:
           releases=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases" --jq '.[].tag_name')
           if grep -Fxq "$tag" <<< "$releases"; then echo 'Release or draft already exists'; exit 1; fi
           gh release create "$tag" --draft --prerelease --latest=false --target "$GITHUB_SHA" \
-            --title "mdview Workspace $tag — First Public Preview" \
+            --title "mdview Workspace $tag" \
             --notes-file "docs/releases/$tag.md" dist/*

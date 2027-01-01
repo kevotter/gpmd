@@ -21,7 +21,7 @@ pub const APP_VERSION: &str = env!("CARGO_PKG_VERSION");
 
 /// Product description shown beneath the app name and version.
 const APP_DESCRIPTION: &str =
-    "A native local Markdown knowledge base with light editing and optional session restore.";
+    "A native local Markdown knowledge base with document tabs, light editing and optional session restore.";
 
 /// GPUI version displayed in the About metadata card.
 pub const GPUI_VERSION: &str = "0.3.0";

@@ -7,7 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Preview: mdview Workspace 0.6.0-alpha.1
+## [0.6.0-alpha.2] - 2027-01-01
+
+### Changed
+- Replaced floating tab buttons with a 41px document strip. The selected tab joins the page, the view modes form a single control, and very narrow panes have a cycle button. Save and Close keep separate, stable positions. Clicking a note's **M** no longer takes keyboard focus away when it disappears.
+
+### Fixed
+- Settings → Shortcuts now scrolls all actions instead of compressing and clipping the rows. Drag the scrollbar or scroll the list. A conflict keeps the recording row visible below the warning.
+- Removed the gap beside the sidebar without narrowing its resize target. The active tab stays in view when the window or sidebar changes width.
+
+## [0.6.0-alpha.1] - 2026-12-31
+
+### First public preview
 - Independent **kevotter/gpmd** preview, not an upstream reader update. The application, icon, `mdview-workspace` binary, Linux packages, Windows installer, Mac bundle and default profile are separate from `mdview`. The Rust library remains `mdview`.
 - Help and About now link to this fork and its Releases. The manual release workflow can stage a draft for review only after Windows, Linux and Apple Silicon packaging succeed; it never publishes automatically. See [preview notes](docs/releases/v0.6.0-alpha.1.md).
 
@@ -25,7 +36,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Explicit version-checked saves, local draft backups with staged images, revision history, conflict actions, close prompts and non-destructive recovery of copies. See README for plaintext storage and limits.
 
 ### Changed
-- Replaced floating tab buttons with a 41px document strip. The selected tab joins the page, the view modes form a single control, and very narrow panes have a cycle button. Save and Close keep separate, stable positions. Clicking a note's **M** no longer takes keyboard focus away when it disappears.
 - Moved **File → Search Library** to **View → Find in Files** beside **Find in Document**. The folder magnifier starts a name search. The document shortcut no longer starts a folder-wide search on Home. Existing shortcut bindings are preserved.
 - Show All Files is now the default, including hidden entries. `sidebar_show_all_files` supersedes `show_all_files`; reselect Markdown Only once after upgrading if preferred. Name search includes regular non-note files in Show All, without reading them.
 - Removed the Files/Outline header. The magnifier beside **+** on the root folder toggles an inline search field, freeing a row when idle. Use the heading picker or View menu for chapters and the View menu or shortcuts for Back/Forward. Split displays the preview first. The document bar no longer shifts to make room for Save.
@@ -36,8 +46,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A recursive watcher refreshes library search even for notes inside collapsed folders. A manual refresh remains available for filesystems without reliable notifications.
 
 ### Fixed
-- Settings → Shortcuts now scrolls all actions instead of compressing and clipping the rows. Drag the scrollbar or scroll the list. A conflict keeps the recording row visible below the warning.
-- Remove the gap beside the sidebar without narrowing its resize target. Reveal the active tab when the window or sidebar changes width.
 - macOS: leave extra space between the green window control and the sidebar toggle. Move the menu anchors with the buttons.
 - Keep readable siblings when a directory entry fails. Refresh replaced subtrees and hidden entries, handle watcher overflow, and check ancestor directories before listing.
 - Avoid assuming macOS temporary paths are link-free or that every volume accepts non-UTF-8 names in filesystem tests.
@@ -169,7 +177,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Heading Outline sidebar, `#anchor` jumps, relative `.md` links, drag-and-drop file loading, local image rendering with `[alt]` fallback, and TOML config persistence.
 - Cross-platform release builds for Windows, macOS, and Linux.
 
-[Unreleased]: https://github.com/kevotter/gpmd/compare/a98dec9...exp/workspace
+[Unreleased]: https://github.com/kevotter/gpmd/compare/v0.6.0-alpha.2...exp/workspace
+[0.6.0-alpha.2]: https://github.com/kevotter/gpmd/compare/v0.6.0-alpha.1...v0.6.0-alpha.2
+[0.6.0-alpha.1]: https://github.com/kevotter/gpmd/compare/a98dec9...v0.6.0-alpha.1
 [0.5.0]: https://github.com/LinuxHub-Group/gpmd/compare/v0.4.2...v0.5.0
 [0.4.2]: https://github.com/LinuxHub-Group/gpmd/compare/v0.4.1...v0.4.2
 [0.4.1]: https://github.com/LinuxHub-Group/gpmd/compare/v0.4.0...v0.4.1
