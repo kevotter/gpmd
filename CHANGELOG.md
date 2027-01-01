@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - View PNG, JPEG, GIF, WebP and BMP as fitted still images. File previews support relative links, navigation, manual reload and lazy session restore, without enabling note editing or adding files to full-text scans. Unsupported content offers an explicit external-open action.
 
 ### Changed
+- On OS quit during Save, isolate newer edits from the older save’s draft cleanup. Keep input errors raised during the write visible.
 - Let selections start or end in paragraphs with inline math. Copy complete formulas as Markdown math, including across table cells, and keep search and selection positions stable as formula images arrive.
 - Keep disclosure summaries and body text visible in Markdown. Style short `kbd` and `mark` labels and display supported superscripts and subscripts without a browser.
 - Render simple self-contained SVG files in read-only tabs, with a literal source fallback. Disable nested image loading for this preview and Mermaid diagrams. Scale very large diagrams to the raster budget instead of clipping their edges.
