@@ -31,6 +31,12 @@ Known platform-specific quirks and GPUI `0.3.0` behaviors for `mdview`. Read thi
 - **CJK font fallback**: Do not rely on `".SystemUIFont"` alone on Windows; prefer `Microsoft YaHei UI` for crisp UI rendering and load core Latin + CJK fonts directly into `usvg::fontdb` instead of scanning all fonts in `%SYSTEMROOT%\Fonts`.
 - **External editor launch (`src/editor.rs`)**: Use `CREATE_NO_WINDOW` when spawning CLI wrapper editors (e.g. `code.cmd`, `zed.exe`) to avoid flashing a console window.
 
+## Linux development baseline
+
+Prefer a current stable toolchain with the native libraries for the enabled GPUI backends. Keep `Cargo.lock` intact. For a cached offline build, run `cargo test --locked --offline`, `cargo clippy --locked --offline --all-targets -- -D warnings`, and `cargo build --locked --offline`. `CARGO_PROFILE_DEV_DEBUG=0` helps on space-constrained builders.
+
+The development host's Rust 1.99.1 alone reports E0658 in GPUI 0.3.0. The January baseline reused a **local development-only** `RUSTC_WRAPPER`: it enables `-Zcrate-attr=feature(trim_prefix_suffix)` for `gpui_macros` and `gpui_platform_linux`, and `-Zcrate-attr=feature(drop_guard)` for `gpui`, with `RUSTC_BOOTSTRAP` only in those compiler subprocesses. All other invocations pass through unchanged. This is not a minimum supported compiler claim. Do not set global bootstrap flags, edit Cargo's registry sources, or use the workaround for releases.
+
 ## Workspace field checks
 
 Use **disposable copies** and a normal user account. Record the commit, OS/build, architecture, input method or storage provider, filesystem, display scale, and the exact operation and message. Never attach private note contents or recovery records to a public issue. Run `cargo test --locked` and `cargo clippy --locked --all-targets -- -D warnings` separately from these interactive checks.
