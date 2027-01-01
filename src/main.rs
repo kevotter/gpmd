@@ -58,7 +58,7 @@ fn parse_cli_arg() -> Option<PathBuf> {
             "-h" | "--help" => {
                 println!(
                     "{APP_NAME} {} — Local Markdown knowledge base\n\n\
-                     USAGE:\n    mdview-workspace [--legacy-profile] [FILE.md | FOLDER]\n\n\
+                     USAGE:\n    mdview-workspace [--legacy-profile] [FILE | FOLDER]\n\n\
                      OPTIONS:\n    --legacy-profile  Use the original mdview settings, shelf and drafts instead of mdview-workspace\n    -h, --help        Show this help message\n    -V, --version     Show version",
                     env!("CARGO_PKG_VERSION")
                 );

@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Open TXT, source files, logs and other plain text in read-only tabs with literal rendering, syntax highlighting for known languages, selection, copy, wrapping and Find. UTF-8 and BOM-marked UTF-16 are supported.
+- View PNG, JPEG, GIF, WebP and BMP as fitted still images. File previews support relative links, navigation, manual reload and lazy session restore, without enabling note editing or adding files to full-text scans. Unsupported content offers an explicit external-open action.
+
 ## [0.6.0-alpha.2] - 2027-01-01
 
 ### Changed
