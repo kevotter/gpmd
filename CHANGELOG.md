@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - View PNG, JPEG, GIF, WebP and BMP as fitted still images. File previews support relative links, navigation, manual reload and lazy session restore, without enabling note editing or adding files to full-text scans. Unsupported content offers an explicit external-open action.
 
 ### Changed
+- Reuse syntax highlighting for unchanged code chunks on preview refresh. Results larger than the entire 2 MiB cache budget no longer evict other entries or exceed the cache limit.
 - Restore the visible reading position rather than an off-screen caret on Back, Forward, tab changes and session restore. Keep the source selection when returning to an unchanged tab.
 - Reduce unnecessary per-line searches and ASCII lowercase work in Find in Files without adding an index or changing literal matching.
 - List open files and their folders beside the tab strip. Switch with the mouse or arrow keys, or save and close background tabs directly. The unsaved-close prompt now shows the full path.
