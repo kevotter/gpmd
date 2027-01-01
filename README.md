@@ -162,6 +162,8 @@ cargo clippy --all-targets -- -D warnings
 cargo test --release --lib benchmark_markdown_parse -- --ignored --nocapture
 ```
 
+For reproducible offline fixtures and separate timings for parsing, outlines, layout estimates and edits, see the [native reading benchmark](docs/reading-bench.md). It does not measure GPUI rendering or desktop startup.
+
 ## Roadmap & Non-Goals
 
 **Current development plan:** [Native workspace TODO (中文)](docs/native-workspace-todo.md). This fork prioritizes a single Rust + GPUI knowledge workspace. The original dual-edition experiment below is retained for context.
