@@ -19,6 +19,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - Defer full preview parsing while editing in Source. Live line and size counters use the editor index. Jump to Heading, Split and Read refresh from the latest edit, independently of backups and saves.
 
+### Fixed
+- Saving immediately after typing in Split no longer cancels the queued preview update. Editor text revisions are independent of draft cleanup.
+
 ## [0.6.0-alpha.2] - 2027-01-01
 
 ### Changed
