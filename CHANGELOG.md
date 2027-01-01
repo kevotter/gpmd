@@ -36,6 +36,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Defer full preview parsing while editing in Source. Live line and size counters use the editor index. Jump to Heading, Split and Read refresh from the latest edit, independently of backups and saves.
 
 ### Fixed
+- Queue recovery snapshots during continuous typing instead of waiting indefinitely for a pause. Keep a single scheduled writer per note, coalesce edits behind a slow backup and prevent a late backup or shutdown from recreating a discarded version. Manual Save still publishes only the requested version.
 - Bound generated TSV tables to 1 MiB including Markdown escapes and separators; automatic paste falls back to plain text when available.
 - Restore keyboard shortcuts and editor focus after dismissing an open error or an earlier-draft reminder.
 - Keep the previous session if a command-line file fails to open and the empty window is closed without opening a replacement.
