@@ -29,7 +29,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Reduce unnecessary per-line searches and ASCII lowercase work in Find in Files without adding an index or changing literal matching.
 - List open files and their folders beside the tab strip. Switch with the mouse or arrow keys, or save and close background tabs directly. The unsaved-close prompt now shows the full path.
 - Show or hide line numbers in Source and Split under Settings → General → Rendering. The default stays on; hiding them gives the space back to your text.
-- Reuse up to three recent clean Markdown parses within a 48 MiB estimated budget. Recheck file content, identity and access on every open; never substitute a cached parse for an unsaved draft or explicit reload.
+- Reuse up to eight recent clean Markdown parses within a 48 MiB estimated budget. Ignore late diagram results from earlier visits to a cached document. Recheck file content, identity and access on every open; never substitute a cached parse for an unsaved draft or explicit reload.
 - Defer full preview parsing while editing in Source. Live line and size counters use the editor index. Jump to Heading, Split and Read refresh from the latest edit, independently of backups and saves.
 
 ### Fixed
