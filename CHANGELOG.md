@@ -35,6 +35,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Defer full preview parsing while editing in Source. Live line and size counters use the editor index. Jump to Heading, Split and Read refresh from the latest edit, independently of backups and saves.
 
 ### Fixed
+- Restore the previous Find selection on IME cancellation, confirm preedit without skipping a result, and move or delete whole graphemes instead of splitting emoji.
 - Preserve the draft's UTF-8 BOM and line endings when saving a conflict copy, even if another process changed the original.
 - Saving immediately after typing in Split no longer cancels the queued preview update. Editor text revisions are independent of draft cleanup.
 
