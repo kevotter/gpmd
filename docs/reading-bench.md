@@ -20,6 +20,14 @@ cargo test --frozen --manifest-path tools/reading-bench/Cargo.toml --target-dir 
 cargo clippy --frozen --manifest-path tools/reading-bench/Cargo.toml --target-dir target/reading-bench --all-targets -- -D warnings
 ```
 
+下面是 Linux 上连同手动基准一起验证的可选步骤。先按上面生成样例，把第一行换成实际输出的目录。桌面工程还需[本机 GPUI 开发环境](platform-notes.md#linux-development-baseline)。两组测试都包含共用模块，结果不能相加当作不同的测试用例。
+
+```sh
+export GPMD_READING_FIXTURES="$PWD/target/reading-bench/fixtures-1"
+cargo test --locked --offline -- --include-ignored --test-threads=1
+cargo test --frozen --manifest-path tools/reading-bench/Cargo.toml --target-dir target/reading-bench --release -- --include-ignored --test-threads=1
+```
+
 ## 固定样例
 
 [生成器](../tools/reading-bench/src/fixtures.rs)按 UTF-8 **字节**填充，保留尾部空格、换行和末尾检索标记 `TIM1_CCR4`。前三份与 Pi Web Markdown `scripts/reading-fixtures.mjs` 生成物已逐字节比较一致，测试固定了字节数和内容指纹。第四份是模拟技术笔记，不是实测记录或用户笔记。
@@ -177,6 +185,8 @@ Linux x86_64、`opt-level = "s"`。每种原文均为 3 MiB，在文首或中间
 
 ## 本次基线
 
+以下是 `e0b87ff` 阶段的起始数据，早于编辑索引压缩。当前代码的复测见本节末尾。
+
 Linux x86_64，Core i5-8259U，rustc 1.99.1，工作树位于挂载文件系统。仅使用隔离的离线依赖副本。以下为先 `s` 后 `3` 的一轮结果，单位 **ms，各阶段中位数**。插入列为每批 100 字的总耗时。
 
 | 样例 | 优化 | 热读 | 解析+行号 | 大纲 | 高度 | 缓冲区 | 文首 | 中间 | 文末 |
@@ -193,3 +203,14 @@ Linux x86_64，Core i5-8259U，rustc 1.99.1，工作树位于挂载文件系统�
 `03-mixed.md` 解析中位数在 `3` 下缩短约 11%，最慢值 `s` / `3` 为 70.59 / 53.33 ms；文首插入虽中位数缩短，最慢值却为 41.69 / 46.15 ms。反序复跑时，03 解析中位数为 56.57 / 49.67 ms，01 则为 1.03 / 1.30 ms，短样例的差异方向会变。缓存、调频、调度与挂载盘都可能影响结果，极短阶段不宜按小数位推断收益。
 
 **基准程序**从 811944 增至 892344 字节（约 +9.9%），不代表桌面发布包大小。暂不调整发布配置。仍需在同一台 Windows 机器上对比正式程序的体积、冷启动、首次可读和可编辑、滚动、输入到显示、预览刷新及资源占用；真实脱敏笔记和波形截图也需另行用副本验收。
+
+### 索引与解析调整后复测
+
+`cdde7a4`，同主机，在本轮其他长测结束后先编译再按 `s → 3 → 3 → s` 顺序运行四个独立进程。每次生成的四份样例及波形均与起始样例逐字节一致。下表只列 `03-mixed.md`，每格为同一优化等级第一次 / 第二次的 7 轮中位数（ms）。
+
+| 优化 | 解析+行号 | 缓冲区初始化 | 文首 100 字 | 中间 100 字 | 文末 100 字 | 基准程序字节 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| s | 47.86 / 47.96 | 3.38 / 3.33 | 27.51 / 27.55 | 12.37 / 12.65 | 0.43 / 0.43 | 822072 |
+| 3 | 39.20 / 39.01 | 2.63 / 2.64 | 23.65 / 22.63 | 10.28 / 10.21 | 0.29 / 0.29 | 905304 |
+
+这轮对照只改变基准程序的编译参数。与起始数据相比还存在主机负载、缓存和多处实现差异，不能把两轮之间的全部差值归因于单一改动。桌面程序仍沿用原编译参数。
