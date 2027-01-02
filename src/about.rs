@@ -914,6 +914,7 @@ mod tests {
         assert!(APP_DESCRIPTION.contains("native local Markdown knowledge base"));
         assert_eq!(APP_VERSION, env!("CARGO_PKG_VERSION"));
         assert!(!APP_VERSION.is_empty());
+        assert!(crate::app::WELCOME_MARKDOWN.contains(&format!("Preview · {APP_VERSION}**")));
         assert_eq!(GITHUB_REPO_URL, "https://github.com/kevotter/gpmd");
         assert_eq!(
             GITHUB_RELEASES_URL,

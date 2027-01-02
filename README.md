@@ -7,7 +7,7 @@
 A personal Markdown knowledge base built with **Rust** and **GPUI**. Open an ordinary folder, read first, edit notes when needed, and keep using your existing tools. There is no import step, background service, account or proprietary note format.
 
 > [!IMPORTANT]
-> **Independent preview · [0.6.0-alpha.2](docs/releases/v0.6.0-alpha.2.md)**. This fork of [LinuxHub-Group/gpmd](https://github.com/LinuxHub-Group/gpmd) by kevotter is based on the experimental `exp/workspace` branch, not an official upstream release. Workspace **can change your files**. Start with a copy of a local folder and keep an independent backup. For strictly read-only use, choose the [upstream mdview reader](https://github.com/LinuxHub-Group/gpmd/releases). The screenshot below shows the earlier reader.
+> **Independent preview · [0.6.0-alpha.3](docs/releases/v0.6.0-alpha.3.md)**. This fork of [LinuxHub-Group/gpmd](https://github.com/LinuxHub-Group/gpmd) by kevotter is based on the experimental `exp/workspace` branch, not an official upstream release. Workspace **can change your files**. Start with a copy of a local folder and keep an independent backup. For strictly read-only use, choose the [upstream mdview reader](https://github.com/LinuxHub-Group/gpmd/releases). The screenshot below shows the earlier reader.
 
 > [!NOTE]
 > **Pure Vibe Coding**: This repository is 100% vibe-coded with AI agents. It is shared as-is for exploration, learning and testing. Feedback on this fork is welcome!
@@ -16,7 +16,7 @@ A personal Markdown knowledge base built with **Rust** and **GPUI**. Open an ord
 
 ## Download
 
-Get [v0.6.0-alpha.2 packages and SHA-256 checksums](https://github.com/kevotter/gpmd/releases/tag/v0.6.0-alpha.2), browse [all Workspace previews](https://github.com/kevotter/gpmd/releases) or [build from source](#building-from-source). Look for `mdview-workspace-` assets, not the automatically generated source archives.
+Check [Workspace releases](https://github.com/kevotter/gpmd/releases) for published packages and SHA-256 checksums, or [build from source](#building-from-source). Match the release tag to the version shown in **Help → About**. Look for `mdview-workspace-` assets, not the automatically generated source archives.
 
 | Platform | Try without an installer | Other packages |
 |---|---|---|

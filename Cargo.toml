@@ -1,6 +1,6 @@
 [package]
 name = "mdview-workspace"
-version = "0.6.0-alpha.2"
+version = "0.6.0-alpha.3"
 publish = false
 edition = "2021"
 description = "Local Markdown knowledge base with a native Rust and GPUI reader and note editor"

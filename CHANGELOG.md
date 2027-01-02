@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.0-alpha.3] - 2027-01-02
+
 ### Added
 - Render GitHub-style quote alerts as native, searchable titles while keeping the original marker in Source.
 - Attach a local PDF using the source pane or attachment picker. The note gets a relative link. Referenced PDFs share the staged image budget and are published only by Save, Save Copy or confirmed recovery inside an open library. PDF viewing remains external.
@@ -218,7 +220,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Heading Outline sidebar, `#anchor` jumps, relative `.md` links, drag-and-drop file loading, local image rendering with `[alt]` fallback, and TOML config persistence.
 - Cross-platform release builds for Windows, macOS, and Linux.
 
-[Unreleased]: https://github.com/kevotter/gpmd/compare/v0.6.0-alpha.2...exp/workspace
+[Unreleased]: https://github.com/kevotter/gpmd/compare/v0.6.0-alpha.3...exp/workspace
+[0.6.0-alpha.3]: https://github.com/kevotter/gpmd/compare/v0.6.0-alpha.2...v0.6.0-alpha.3
 [0.6.0-alpha.2]: https://github.com/kevotter/gpmd/compare/v0.6.0-alpha.1...v0.6.0-alpha.2
 [0.6.0-alpha.1]: https://github.com/kevotter/gpmd/compare/a98dec9...v0.6.0-alpha.1
 [0.5.0]: https://github.com/LinuxHub-Group/gpmd/compare/v0.4.2...v0.5.0
